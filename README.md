@@ -2,6 +2,8 @@
 
 Web app in sola lettura: incolli fino a 5 indirizzi EVM (o nomi ENS) e vedi tutto il capitale, quanto ne sta fermo e dove potrebbe rendere, con il rischio spiegato in una frase. Next.js 16 (App Router), dati veri da Zerion, DefiLlama e Alchemy.
 
+Live: https://idle-capital-finder.vercel.app (deploy automatico da `main` su Vercel, progetto `idle-capital-finder` nel team Stemne).
+
 Il PRD è in `docs/PRD.md`, la ricerca sulle API e i risultati dello spike in `docs/engineering.md`, le direzioni UX in `docs/design.md`.
 
 ## Avvio
