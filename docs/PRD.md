@@ -1,143 +1,146 @@
-# Idle Capital Finder: PRD per lo sviluppo
+# Idle Capital Finder: PRD for development
 
-Versione del 4 novembre 2026. Autore: Stefano Dessena.
-Fonte completa (con review del team): https://claude.ai/artifact/WesLtANAR3acQvMDBLDp1P
-Wireframe interattivo: https://claude.ai/artifact/TibtVYHAapTtpSTYbzeTZX (il codice è in questo repo).
+Version of November 4, 2026. Author: Stefano Dessena.
+Full source (with team review): https://claude.ai/artifact/WesLtANAR3acQvMDBLDp1P
+Interactive wireframe: https://claude.ai/artifact/TibtVYHAapTtpSTYbzeTZX (the code is in `../idle-capital-wireframe`).
 
-## 1. In una frase
+> The product's UI copy is in Italian. Quoted UI strings below are translated, with the original Italian in parentheses where the exact wording matters.
 
-Web app in sola lettura: incolli fino a 5 indirizzi EVM e vedi tutto il tuo capitale, quanto ne sta fermo e dove potrebbe rendere, con il rischio spiegato in una frase. È una **demo da portfolio**, non un prodotto commerciale: deve dimostrare integrazione di API, modellazione dei dati, data visualization e decisioni di prodotto motivate.
+## 1. In one sentence
 
-## 2. Utente e problema
+A read-only web app: you paste up to 5 EVM addresses and see all your capital, how much of it is idle and where it could earn, with the risk explained in one sentence. It is a **portfolio demo**, not a commercial product: it must show API integration, data modeling, data visualization and well-argued product decisions.
 
-- **Persona:** "Luca", DeFi user da 1-3 anni, 2-5 wallet su più chain EVM, non segue il mercato ogni giorno.
-- **Problema:** lascia stablecoin ed ETH fermi per settimane perché cercare un'opportunità sicura richiede tempo. Il costo del capitale fermo è invisibile.
-- **Insight:** rendere quel costo un numero ("potrebbero fare ~X–Y USD/anno a rischio basso") spinge all'azione.
-- **Validazione:** interviste saltate per scelta. Il "dove vs quanto" si verifica nel test di usabilità della settimana 3.
+## 2. User and problem
 
-## 3. Obiettivi e non-obiettivi
+- **Persona:** "Luca", a DeFi user for 1-3 years, with 2-5 wallets on several EVM chains, who doesn't follow the market every day.
+- **Problem:** he leaves stablecoins and ETH sitting for weeks because finding a safe opportunity takes time. The cost of idle capital is invisible.
+- **Insight:** turning that cost into a number ("it could earn ~X–Y USD/year at low risk") prompts action.
+- **Validation:** interviews were skipped on purpose. "Where vs how much" gets checked in the week-3 usability test.
 
-**Obiettivi**
-1. In meno di 60 secondi l'utente vede tutto il capitale (token + posizioni DeFi) e la quota ferma.
-2. Per ogni asset fermo, fino a 3 opportunità sulla stessa chain con APY, TVL e rischio leggibile.
-3. Ogni numero ha fonte e orario visibili.
+## 3. Goals and non-goals
 
-**Non-obiettivi MVP**
-- Connessione del wallet ed esecuzione di transazioni.
-- Chain non EVM; chain fuori dalle 7 dell'MVP.
-- Gestione delle posizioni (claim, rebalance, uscita).
-- NFT, storico P&L, tasse, account utente.
-- Raccomandazioni personalizzate o consulenza finanziaria.
+**Goals**
+1. In under 60 seconds the user sees all their capital (tokens + DeFi positions) and the idle share.
+2. For each idle asset, up to 3 opportunities on the same chain with APY, TVL and readable risk.
+3. Every number shows its source and time.
 
-## 4. Scope MVP
+**MVP non-goals**
+- Wallet connection and transaction execution.
+- Non-EVM chains; chains outside the 7 in the MVP.
+- Position management (claim, rebalance, exit).
+- NFTs, P&L history, taxes, user accounts.
+- Personalized recommendations or financial advice.
 
-**Chain (7):** Ethereum (1), Base (8453), Arbitrum (42161), OP Mainnet (10), Polygon (137), BSC (56), Berachain (80094).
-- v1.1: altre chain EVM coperte da Zerion (Robinhood Chain, Monad, Avalanche, Mantle, Gnosis, Katana; solo saldi su Arc, Plasma, Tempo, Ink).
-- v2: Pharos, BOT Chain, Cronos, Rootstock, chain non EVM.
+## 4. MVP scope
 
-**Input:** fino a 5 indirizzi 0x o nomi ENS, uno per riga. Indirizzi demo cliccabili. Indirizzi ricordati nel browser con chip "Riapri".
+**Chains (7):** Ethereum (1), Base (8453), Arbitrum (42161), OP Mainnet (10), Polygon (137), BSC (56), Berachain (80094).
+- v1.1: other EVM chains covered by Zerion (Robinhood Chain, Monad, Avalanche, Mantle, Gnosis, Katana; balances only on Arc, Plasma, Tempo, Ink).
+- v2: Pharos, BOT Chain, Cronos, Rootstock, non-EVM chains.
 
-**Schermata unica, dall'alto in basso (vedi wireframe):**
-1. **Testata:** chip dei wallet + una sola riga di provenienza (fonti, orario, "N di 7 chain", parziali, errori).
-2. **Referto (Overview):** riga "X USD su N wallet · N chain", poi la frase protagonista: "Di questi, **Y USD** non stanno rendendo. A rischio basso potrebbero fare ~A–B USD/anno." Sotto, barra 100% al lavoro / fermo / altro con legenda in percentuale.
-3. **Inbox capitale fermo:** contatore (asset, USD, quanti senza opportunità), filtro rischio massimo Basso | Medio. Una riga per asset fermo, ordinate per valore: simbolo, chain · wallet, valore, intervallo USD/anno o "n/d", avviso gas sotto 100 USD, toggle "Lo tengo", pulsante "Vedi N" che espande fino a 3 opportunità. Gli asset tenuti apposta finiscono in fondo, esclusi dal conto, e il KPI si aggiorna subito.
-4. **Dove stanno:** barre per chain segmentate per wallet; barre top 10 token con i fermi nel colore d'accento.
-5. **Inventario (tab):** Token (tutti sopra 1 USD, con stato), Posizioni DeFi (protocollo, tipo, gambe dell'LP, chain, wallet, APY, valore), Copertura (stato per chain).
-6. **Footer:** "Non è consulenza finanziaria".
+**Input:** up to 5 0x addresses or ENS names, one per line. Clickable demo addresses. Addresses remembered in the browser with a "Reopen" ("Riapri") chip.
 
-**Opportunità (riga espansa):** protocollo · tipo, marcatore di rischio (forma + colore + testo), segnali scattati in una frase, APY totale con base e reward, barra APY base piena + reward tratteggiata, TVL, pulsante "Apri" verso il protocollo.
+**Single screen, top to bottom (see wireframe):**
+1. **Header:** wallet chips + a single provenance line (sources, time, "N of 7 chains", partials, errors).
+2. **Report (Overview):** the line "X USD across N wallets · N chains", then the hero sentence: "Of this, **Y USD** isn't earning. At low risk it could make ~A–B USD/year." Below, a 100% bar working / idle / other with a percentage legend.
+3. **Idle capital inbox:** counter (assets, USD, how many have no opportunity), maximum risk filter Low | Medium. One row per idle asset, sorted by value: symbol, chain · wallet, value, USD/year range or "n/a", gas warning under 100 USD, "I'm keeping it" ("Lo tengo") toggle, a "See N" button that expands up to 3 opportunities. Assets kept on purpose move to the bottom, are excluded from the count, and the KPI updates immediately.
+4. **Where it sits:** bars per chain segmented by wallet; top-10 token bars with idle ones in the accent color.
+5. **Inventory (tabs):** Tokens (everything above 1 USD, with status), DeFi positions (protocol, type, LP legs, chain, wallet, APY, value), Coverage (status per chain).
+6. **Footer:** "Not financial advice" ("Non è consulenza finanziaria").
 
-## 5. Regole di dominio
+**Opportunity (expanded row):** protocol · type, risk marker (shape + color + text), triggered signals in one sentence, total APY with base and reward, APY bar with solid base + dashed reward, TVL, an "Open" button to the protocol.
 
-**Capitale fermo:** token in wallet di categoria stable o blue chip, valore ≥ 1 USD, non già a rendimento. Non dipende dall'esistenza di opportunità.
+## 5. Domain rules
 
-| Categoria | Esempi | Trattamento |
+**Idle capital:** wallet tokens in the stable or blue-chip category, value ≥ 1 USD, not already earning. It does not depend on whether opportunities exist.
+
+| Category | Examples | Treatment |
 | --- | --- | --- |
-| Stablecoin | USDC, USDT, DAI, HONEY | Fermo |
-| Blue chip | ETH, WETH, WBTC, BNB | Fermo |
-| Già a rendimento | stETH, aUSDC, sDAI (lista curata ~30 token) | Al lavoro |
-| Altcoin / long tail | ARB, OP, BERA, meme | "Altro", fuori scope |
-| Sotto 1 USD o senza prezzo affidabile | polvere, spam | Escluso |
-| Posizioni DeFi e LP token | Aave, Uniswap, BEX | Al lavoro |
+| Stablecoin | USDC, USDT, DAI, HONEY | Idle |
+| Blue chip | ETH, WETH, WBTC, BNB | Idle |
+| Already earning | stETH, aUSDC, sDAI (curated list of ~30 tokens) | Working |
+| Altcoin / long tail | ARB, OP, BERA, memecoins | "Other", out of scope |
+| Under 1 USD or without a reliable price | dust, spam | Excluded |
+| DeFi positions and LP tokens | Aave, Uniswap, BEX | Working |
 
-**Avviso gas:** asset fermo sotto 100 USD → "Il gas potrebbe costare più del rendimento".
+**Gas warning:** idle asset under 100 USD → "Gas could cost more than the yield".
 
-**Scoring del rischio:** ogni pool parte da Basso e sale di un livello per ogni segnale:
-- TVL sotto 10 M USD
-- rischio di impermanent loss (pool non mono-asset, campo `ilRisk`)
-- APY fatta per oltre il 50% di reward (`apyReward / (apyBase + apyReward)`)
-- protocollo listato su DefiLlama da meno di 12 mesi (`listedAt`, approssimazione dichiarata)
+**Risk scoring:** every pool starts at Low and goes up one level for each signal:
+- TVL under 10 M USD
+- impermanent loss risk (non-single-asset pool, `ilRisk` field)
+- APY more than 50% made of rewards (`apyReward / (apyBase + apyReward)`)
+- protocol listed on DefiLlama for less than 12 months (`listedAt`, a declared approximation)
+- *(added after the spike, see `engineering.md` §7)* protocol category with an off-chain counterparty, leverage or derivatives (RWA, basis trading, CeDeFi, derivatives, bridges…)
 
-0 segnali = Basso, 1 = Medio, 2+ = Alto (Alto mai mostrato nell'MVP). Ogni livello mostra quali segnali sono scattati.
+0 signals = Low, 1 = Medium, 2+ = High (High is never shown in the MVP). Every level shows which signals fired.
 
-**Opportunità:** pool DefiLlama sulla stessa chain il cui `underlyingTokens` contiene l'indirizzo del token; esclusi gli `outlier`; preferire `apyMean30d` quando c'è. Ordinamento: rischio, poi APY base. Massimo 3.
+**Opportunities:** DefiLlama pools on the same chain whose `underlyingTokens` contains the token address; `outlier` pools excluded; prefer `apyMean30d` when available. Sorting: risk, then base APY. At most 3.
 
-**Costo opportunità:** intervallo min-max di `valore × APY totale` sulle pool ammesse dal filtro di rischio. "n/d a rischio X" se non ce ne sono. Mai "stai perdendo".
+**Opportunity cost:** min-max range of `value × total APY` over the pools allowed by the risk filter. "n/a at risk X" when there are none. Never "you're losing".
 
-**LP nell'MVP:** letti da Zerion, raggruppati con `group_id`. In v1.1: lettura on-chain delle riserve, LP "non in staking" nel gauge (Curve, Aerodrome, Velodrome) come opportunità "metti in staking", Uniswap V3/V4 fuori range. Il wireframe li mostra già come obiettivo.
+**LPs in the MVP:** read from Zerion, grouped by `group_id`. In v1.1: on-chain reserve reads, LPs "not staked" in the gauge (Curve, Aerodrome, Velodrome) as a "stake it" opportunity, out-of-range Uniswap V3/V4. The wireframe already shows them as the target.
 
-## 6. Dati e architettura
+## 6. Data and architecture
 
-| Fonte | Uso | Note |
+| Source | Use | Notes |
 | --- | --- | --- |
-| Zerion API (`/v1/wallets/{a}/positions/`) | Saldi, posizioni DeFi, LP | Una chiamata per wallet copre tutte le chain; `filter[trash]` per lo spam; 503 + `Retry-After` mentre indicizza un wallet nuovo |
-| DefiLlama `yields.llama.fi/pools` | Opportunità | Gratis, senza chiave; campi `apyBase`, `apyReward`, `apyMean30d`, `outlier`, `ilRisk`, `exposure`, `underlyingTokens` |
-| DefiLlama `/prices/current/{chain:address}` | Prezzi | Unica fonte di prezzo |
-| DefiLlama `api.llama.fi/protocols` | Età del protocollo | `listedAt` |
-| Alchemy + viem | Fallback saldi, ENS, letture on-chain | Multicall3 |
+| Zerion API (`/v1/wallets/{a}/positions/`) | Balances, DeFi positions, LPs | One call per wallet covers every chain; `filter[trash]` for spam; 503 + `Retry-After` while it indexes a new wallet |
+| DefiLlama `yields.llama.fi/pools` | Opportunities | Free, no key; fields `apyBase`, `apyReward`, `apyMean30d`, `outlier`, `ilRisk`, `exposure`, `underlyingTokens` |
+| DefiLlama `/prices/current/{chain:address}` | Prices | Single price source |
+| DefiLlama `api.llama.fi/protocols` | Protocol age | `listedAt` |
+| Alchemy + viem | Balance fallback, ENS, on-chain reads | Multicall3 |
 
-**Flusso:** browser → route handler Next.js (runtime Node) → cache Upstash → fonti esterne. Il frontend non chiama mai le API esterne.
+**Flow:** browser → Next.js route handler (Node runtime) → Upstash cache → external sources. The frontend never calls external APIs.
 
-**Endpoint**
-- `POST /api/portfolio` `{ addresses: string[] }` (max 5) → NDJSON in streaming: un blocco per wallet `{type:"wallet", wallet, balances, positions, chainStatus}`, poi `{type:"summary", totals, idleUsd, yieldRange}`.
-- `GET /api/opportunities?chainId=&token=` → fino a 3 `Opportunity` con `risk`, `signals`, `apyBase`, `apyReward`, `apyMean30d`, `tvlUsd`, `url`.
-- `GET /api/meta/coverage` → copertura per chain.
-- (Il calcolo di idle e costo può stare lato client sui dati di `/api/portfolio`, come nel wireframe.)
+**Endpoints**
+- `POST /api/portfolio` `{ addresses: string[] }` (max 5) → streaming NDJSON: one block per wallet `{type:"wallet", wallet, balances, positions, chainStatus}`, then `{type:"summary", totals, idleUsd, yieldRange}`.
+- `GET /api/opportunities?chainId=&token=` → up to 3 `Opportunity` with `risk`, `signals`, `apyBase`, `apyReward`, `apyMean30d`, `tvlUsd`, `url`.
+- `GET /api/meta/coverage` → coverage per chain.
+- (Idle and cost calculations can run client-side on `/api/portfolio` data, as in the wireframe.)
 
-**Modello dati:** chiave `tokenKey = "{chainId}:{address lowercase}"`, nativo come indirizzo zero. Entità `Wallet`, `Balance`, `Position`, `Token`, `Opportunity`, ognuna con `source`, `fetchedAt`, `chainStatus: ok | partial | unsupported | error`. Tabella `chainMap`: chainId ↔ slug Zerion ↔ nome DefiLlama ↔ RPC Alchemy. Normalizzazioni: nome chain → chainId, nativo ↔ wrapped, indirizzi in minuscolo.
+**Data model:** key `tokenKey = "{chainId}:{lowercase address}"`, native as the zero address. Entities `Wallet`, `Balance`, `Position`, `Token`, `Opportunity`, each with `source`, `fetchedAt`, `chainStatus: ok | partial | unsupported | error`. A `chainMap` table: chainId ↔ Zerion slug ↔ DefiLlama name ↔ Alchemy RPC. Normalizations: chain name → chainId, native ↔ wrapped, lowercase addresses.
 
-**Cache (TTL):** pool 1 h (una chiave per chain, limite Upstash 10 MB per richiesta), prezzi 5 min, portfolio 5 min, ENS 24 h. Indirizzo demo come snapshot JSON nel repo. Un cron scalda le pool.
+**Cache (TTL):** pools 1 h (one key per chain, Upstash limit of 10 MB per request), prices 5 min, portfolio 5 min, ENS 24 h. Demo address as a JSON snapshot in the repo. A cron warms the pools.
 
-**Errori:** una chain o un wallet in errore non bloccano il resto. Backoff esponenziale su 429/503 rispettando `Retry-After`, max 3 tentativi, timeout 8 s per fonte. Validazione degli indirizzi nel client.
+**Errors:** a failing chain or wallet doesn't block the rest. Exponential backoff on 429/503 honoring `Retry-After`, max 3 attempts, 8 s timeout per source. Address validation in the client.
 
-**Privacy:** chiavi solo lato server. Avviso che gli indirizzi passano a Zerion e Alchemy. In analytics e chiavi di cache solo `HMAC-SHA256(address, ADDRESS_HASH_SECRET)`. Nessun indirizzo nei log.
+**Privacy:** keys server-side only. A notice that addresses are sent to Zerion and Alchemy. Analytics and cache keys only use `HMAC-SHA256(address, ADDRESS_HASH_SECRET)`. No addresses in logs.
 
 ## 7. Design
 
-- Stack UI: shadcn/ui (new-york, base neutral), Tailwind v4, lucide-react, Recharts solo se le barre in CSS non bastano.
-- Font IBM Plex Sans + Mono, cifre tabellari su tutti i numeri. Dark di default, light disponibile.
-- Un solo accento: `--idle` per il capitale fermo. Rischio con colore + forma (cerchio, triangolo, quadrato) + testo.
-- Copy minimo: la frase di rischio resta; una riga di provenienza per schermata; tooltip solo per i valori esatti.
-- Numeri: `9,2k`, `1,2 M`, `22 mld`, sempre in USD; intervalli "~380–520".
-- Stati da coprire: caricamento progressivo per chain (totale "≥ X" finché mancano chain, layout fisso), copertura parziale, errore per chain con "Riprova", errore totale, wallet vuoto, nessun asset fermo, solo opportunità a rischio medio ("n/d"), indirizzo non valido.
-- Mobile sotto 400 px: una colonna, tabelle con scroll orizzontale nel loro contenitore.
-- Accessibilità AA: focus visibile, tastiera su toggle e filtri, target ≥ 44 px, stato annunciato del toggle.
+- UI stack: shadcn/ui (new-york, neutral base), Tailwind v4, lucide-react, Recharts only if CSS bars aren't enough.
+- IBM Plex Sans + Mono fonts, tabular figures on every number. Dark by default, light available.
+- A single accent: `--idle` for idle capital. Risk with color + shape (circle, triangle, square) + text.
+- Minimal copy: the risk sentence stays; one provenance line per screen; tooltips only for exact values.
+- Numbers: `9.2k`, `1.2 M`, `22 bn` (Italian formatting in the UI: `9,2k`, `1,2 M`, `22 mld`), always in USD; ranges "~380–520".
+- States to cover: progressive loading per chain (total shown as "≥ X" while chains are missing, fixed layout), partial coverage, per-chain error with "Retry", total error, empty wallet, no idle assets, only medium-risk opportunities ("n/a"), invalid address.
+- Mobile under 400 px: one column, tables scroll horizontally inside their container.
+- WCAG AA accessibility: visible focus, keyboard on toggles and filters, targets ≥ 44 px, announced toggle state.
 
-## 8. Metriche
+## 8. Metrics
 
-| Metrica | Target |
+| Metric | Target |
 | --- | --- |
-| Click su un'opportunità / sessioni con capitale fermo (North Star, escluse le sessioni demo) | ≥ 25% |
-| Primi saldi visibili | < 5 s con cache calda o indirizzo demo |
-| Overview completa | < 15 s a cache fredda |
-| Sessioni con errore di caricamento | < 3% |
-| "Ho capito il rischio" nel test di usabilità (5 persone) | 4 su 5 |
+| Clicks on an opportunity / sessions with idle capital (North Star, demo sessions excluded) | ≥ 25% |
+| First balances visible | < 5 s with a warm cache or the demo address |
+| Full Overview | < 15 s with a cold cache |
+| Sessions with a loading error | < 3% |
+| "I understood the risk" in the usability test (5 people) | 4 out of 5 |
 
-## 9. Piano
+## 9. Plan
 
-| Settimana | Obiettivo | Gate |
+| Week | Goal | Gate |
 | --- | --- | --- |
-| 1 | Spike API: chiavi, chiamate reali su 2-3 wallet, matrice di copertura sulle 7 chain, soglie tarate | Zerion restituisce saldi e posizioni sulle 7 chain; altrimenti solo saldi |
-| 2 | Backend: endpoint, `chainMap`, cache, classificazione, scoring, snapshot demo | Totali riconciliati con gli explorer su 2 wallet |
-| 3 | UI: porting del wireframe su Next.js con dati veri, tutti gli stati, mobile | Test di usabilità 4 su 5 + conferma del "dove" |
-| 4 | Lancio: accessibilità, PostHog, deploy, case study | Demo live e case study pubblicato |
+| 1 | API spike: keys, real calls on 2-3 wallets, coverage matrix on the 7 chains, calibrated thresholds | Zerion returns balances and positions on the 7 chains; otherwise balances only |
+| 2 | Backend: endpoints, `chainMap`, cache, classification, scoring, demo snapshot | Totals reconciled with block explorers on 2 wallets |
+| 3 | UI: wireframe ported to Next.js with real data, every state, mobile | Usability test 4 out of 5 + confirmation of the "where" |
+| 4 | Launch: accessibility, PostHog, deploy, case study | Live demo and published case study |
 
-**Taglio se lo spike va male:** solo saldi su 5-6 chain, posizioni solo dove Zerion le dà gratis, nessun LP on-chain, indirizzo demo in snapshot.
+**Cut if the spike goes badly:** balances only on 5-6 chains, positions only where Zerion provides them for free, no on-chain LPs, demo address as a snapshot.
 
-## 10. Rischi aperti
+## 10. Open risks
 
-- Copertura reale di Zerion sulle 7 chain da confermare con chiamate vere (Ethereum, Base, Arbitrum, OP, Polygon: posizioni "da verificare").
-- Pool DefiLlama su Berachain da verificare.
-- Token spam con soglia a 1 USD: scartare i token senza prezzo DefiLlama.
-- Linguaggio: mai "dovresti", mai "stai perdendo"; disclaimer sempre visibile.
-- Termini d'uso: Zerion Developer per prototipi, Vercel Hobby non commerciale.
+- Real Zerion coverage on the 7 chains to be confirmed with real calls (Ethereum, Base, Arbitrum, OP, Polygon: positions "to be verified"). *Update: confirmed on 6 of 7, see `engineering.md` §7.*
+- DefiLlama pools on Berachain to be verified. *Update: 77 pools.*
+- Spam tokens with a 1 USD threshold: drop tokens without a DefiLlama price. *Update: not enough, the Zerion `verified` flag is also required.*
+- Language: never "you should", never "you're losing"; disclaimer always visible.
+- Terms of use: Zerion Developer for prototypes, Vercel Hobby non-commercial.
