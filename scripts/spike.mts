@@ -1,5 +1,5 @@
 // Spike API: chiama Zerion e DefiLlama su 2-3 indirizzi reali e stampa una matrice di copertura
-// per le 7 chain dell'MVP. Uso: npm run spike [-- 0xindirizzo …]
+// per le 8 chain dell'MVP. Uso: npm run spike [-- 0xindirizzo …]
 // Gli indirizzi non vengono stampati: solo i primi 6 caratteri.
 
 const CHAINS = [
@@ -10,6 +10,7 @@ const CHAINS = [
   { name: "Polygon", zerion: "polygon", llama: "Polygon" },
   { name: "BSC", zerion: "binance-smart-chain", llama: "BSC" },
   { name: "Berachain", zerion: "berachain", llama: "Berachain" },
+  { name: "Hyperliquid", zerion: "hyperevm", llama: "Hyperliquid L1" },
 ]
 
 const addresses = process.argv.slice(2).length

@@ -22,7 +22,7 @@ npm run dev
 | `npm run build` | production build |
 | `npm test` | domain logic tests (vitest) |
 | `npm run typecheck` | strict TypeScript |
-| `npm run spike` | Zerion/DefiLlama coverage matrix on the 7 chains |
+| `npm run spike` | Zerion/DefiLlama coverage matrix on the 8 chains |
 | `npm run snapshot` | regenerates `data/demo-snapshot.json` from the dev server |
 
 ## Environment variables

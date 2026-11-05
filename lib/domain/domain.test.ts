@@ -3,7 +3,7 @@ import { classify, gasWarning, isIdle } from "@/lib/domain/classify"
 import { riskLevel, riskSignals, SIGNAL_TEXT } from "@/lib/domain/risk"
 import { matchPools, opportunitiesFor, pickCandidates, toOpportunity, yieldRange, type LlamaPool } from "@/lib/domain/opportunities"
 import { summarize } from "@/lib/domain/summary"
-import { changeOf, sumSeries } from "@/lib/domain/history"
+import { addSeries, anchorTo, changeOf, restSeries, sumSeries, valueAt } from "@/lib/domain/history"
 import { tokenKey, ZERO } from "@/lib/chains"
 import type { Balance, Opportunity } from "@/lib/types"
 
@@ -217,5 +217,40 @@ describe("storico del valore", () => {
     expect(changeOf([[1, 100], [2, 90], [3, 120]], 1)).toEqual({ abs: -10, pct: -10 })
     expect(changeOf([[1, 0], [2, 5]]).pct).toBeNull()
     expect(changeOf([[1, 5]])).toEqual({ abs: 0, pct: null })
+  })
+})
+
+describe("Hyperliquid (HyperEVM)", () => {
+  it("HYPE nativo e WHYPE si uniscono per le pool", async () => {
+    const { joinAddresses } = await import("@/lib/chains")
+    expect(tokenKey("hyperliquid", null)).toBe(`999:${ZERO}`)
+    expect(joinAddresses("hyperliquid", ZERO)).toEqual([ZERO, "0x5555555555555555555555555555555555555555"])
+  })
+  it("HYPE è bluechip, kHYPE rende già, USDT0 è stable", () => {
+    expect(classify({ symbol: "HYPE", priceUsd: 83 })).toBe("bluechip")
+    expect(classify({ symbol: "kHYPE", priceUsd: 84 })).toBe("yielding")
+    expect(classify({ symbol: "USDT0", priceUsd: 1 })).toBe("stable")
+  })
+})
+
+describe("storico ricostruito (DeFi, HyperEVM)", () => {
+  const prices = new Map<string, [number, number][]>([
+    ["hyperliquid:0x0", [[100, 10], [200, 20]]],
+    ["ethereum:0xusdc", [[100, 1], [200, 1]]],
+  ])
+  it("valueAt interpola tra i prezzi, ai bordi usa il bordo", () => {
+    expect(valueAt([[100, 10], [200, 20]], 50)).toBe(10)
+    expect(valueAt([[100, 10], [200, 20]], 150)).toBe(15)
+    expect(valueAt([[100, 10], [200, 20]], 250)).toBe(20)
+  })
+  it("quantità × prezzi, con i prestiti in negativo; senza prezzi il token resta fuori", () => {
+    const rest: [string, number][] = [["hyperliquid:0x0", 3], ["ethereum:0xusdc", -5], ["unknown:0x1", 100]]
+    expect(restSeries([100, 200], rest, prices)).toEqual([[100, 25], [200, 55]])
+  })
+  it("somma allo storico Zerion e aggancia l'ultimo punto al totale", () => {
+    const sum = addSeries([[100, 1000], [200, 900]], [[100, 25], [200, 55]])
+    expect(sum).toEqual([[100, 1025], [200, 955]])
+    expect(anchorTo(sum, 1000)).toEqual([[100, 1070], [200, 1000]])
+    expect(anchorTo([[1, 10], [2, 100]], 5)).toEqual([[1, 0], [2, 5]])
   })
 })

@@ -21,7 +21,7 @@ npm run snapshot   # regenerates data/demo-snapshot.json (dev server running; BA
 
 ## Rules
 
-- **MVP scope:** only the 7 chains in the PRD. No custom per-protocol adapters. No transactions or wallet connection.
+- **MVP scope:** only the 8 chains in the PRD. No custom per-protocol adapters. No transactions or wallet connection.
 - **Universal key:** `tokenKey = "{chainId}:{lowercase address}"`; native = zero address. Join balances and pools by address + chain, never by symbol.
 - **Prices:** DefiLlama only. Tokens without a price, under 1 USD or not verified by Zerion are dropped server-side.
 - **Domain logic** lives in pure, tested functions (`lib/domain/*`). Every new threshold goes in a constant and a test.

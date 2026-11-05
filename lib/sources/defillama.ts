@@ -68,6 +68,30 @@ export async function getProtocols(): Promise<Record<string, ProtocolMeta>> {
   })
 }
 
+const CHART_URL = "https://coins.llama.fi/chart/"
+const MAX_CHART_POINTS = 500
+
+/**
+ * Prezzi storici: coin id DefiLlama → [unix seconds, USD][].
+ * `period` è il passo ("1h", "4h", "1d", "1w"), `span` il numero di punti da `start`.
+ */
+export async function getPriceChart(coins: string[], start: number, period: string, span: number): Promise<Map<string, [number, number][]>> {
+  const out = new Map<string, [number, number][]>()
+  // DefiLlama accetta al massimo 500 punti per richiesta (token × span)
+  const size = Math.max(1, Math.floor(MAX_CHART_POINTS / span))
+  const chunks: string[][] = []
+  for (let i = 0; i < coins.length; i += size) chunks.push(coins.slice(i, i + size))
+  await Promise.all(
+    chunks.map(async (chunk) => {
+      const qs = new URLSearchParams({ start: String(start), span: String(span), period })
+      const res = await fetchWithRetry("DefiLlama Chart", `${CHART_URL}${chunk.join(",")}?${qs}`, { timeoutMs: BULK_TIMEOUT })
+      const json = (await res.json()) as { coins: Record<string, { prices: { timestamp: number; price: number }[] }> }
+      for (const [coin, v] of Object.entries(json.coins)) out.set(coin, v.prices.map((p) => [p.timestamp, p.price]))
+    })
+  )
+  return out
+}
+
 export type Price = { price: number; symbol: string; decimals: number; confidence: number }
 
 /** Prezzi correnti da DefiLlama, unica fonte di prezzo. Chiave = tokenKey. */

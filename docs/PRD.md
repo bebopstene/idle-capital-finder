@@ -33,14 +33,14 @@ A read-only web app: you paste up to 5 EVM addresses and see all your capital, h
 
 ## 4. MVP scope
 
-**Chains (7):** Ethereum (1), Base (8453), Arbitrum (42161), OP Mainnet (10), Polygon (137), BSC (56), Berachain (80094).
+**Chains (8):** Ethereum (1), Base (8453), Arbitrum (42161), OP Mainnet (10), Polygon (137), BSC (56), Berachain (80094), Hyperliquid (HyperEVM, 999). *Update: Hyperliquid added after the MVP. Only HyperEVM is read; HyperCore balances (the exchange's perp and spot accounts) are not EVM and are out of scope.*
 - v1.1: other EVM chains covered by Zerion (Robinhood Chain, Monad, Avalanche, Mantle, Gnosis, Katana; balances only on Arc, Plasma, Tempo, Ink).
 - v2: Pharos, BOT Chain, Cronos, Rootstock, non-EVM chains.
 
 **Input:** up to 5 0x addresses or ENS names, one per line. Clickable demo addresses. Addresses remembered in the browser with a "Reopen" ("Riapri") chip.
 
 **Single screen, top to bottom (see wireframe):**
-1. **Header:** wallet chips + a single provenance line (sources, time, "N of 7 chains", partials, errors).
+1. **Header:** wallet chips + a single provenance line (sources, time, "N of 8 chains", partials, errors).
 2. **Report (Overview):** the line "X USD across N wallets · N chains", then the hero sentence: "Of this, **Y USD** isn't earning. At low risk it could make ~A–B USD/year." Below, a 100% bar working / idle / other with a percentage legend.
 3. **Idle capital inbox:** counter (assets, USD, how many have no opportunity), maximum risk filter Low | Medium. One row per idle asset, sorted by value: symbol, chain · wallet, value, USD/year range or "n/a", gas warning under 100 USD, "I'm keeping it" ("Lo tengo") toggle, a "See N" button that expands up to 3 opportunities. Assets kept on purpose move to the bottom, are excluded from the count, and the KPI updates immediately.
 4. **Where it sits:** bars per chain segmented by wallet; top-10 token bars with idle ones in the accent color.
@@ -95,7 +95,7 @@ A read-only web app: you paste up to 5 EVM addresses and see all your capital, h
 - `POST /api/portfolio` `{ addresses: string[] }` (max 5) → streaming NDJSON: one block per wallet `{type:"wallet", wallet, balances, positions, chainStatus}`, then `{type:"summary", totals, idleUsd, yieldRange}`.
 - `GET /api/opportunities?chainId=&token=` → up to 3 `Opportunity` with `risk`, `signals`, `apyBase`, `apyReward`, `apyMean30d`, `tvlUsd`, `url`.
 - `GET /api/meta/coverage` → coverage per chain.
-- `POST /api/history` `{ period: day|week|month|year|max, wallets: [{ address, fungibleIds }] }` → `{ points: [unixSeconds, usd][], missing }`, the summed wallet-token value over time for the hero chart. Source: Zerion `/wallets/{a}/charts/{period}`, filtered to the 25 largest verified tokens per wallet (Zerion allows at most 25 `filter[fungible_ids]`; this covers 99.7% of vitalik.eth). Without that filter Zerion counts spam (1.19M vs 156k). DeFi positions are not in the history. `{ period, demo: true }` serves `data/demo-history.json`.
+- `POST /api/history` `{ period: day|week|month|year|max, wallets: [{ address, fungibleIds, rest, covered }] }` → `{ points: [unixSeconds, usd][], missing, estimated }`, the total value over time for the hero chart. Two parts are summed: (1) the real Zerion history `/wallets/{a}/charts/{period}` of wallet tokens, filtered to the 25 largest verified tokens per wallet (max 25 `filter[fungible_ids]`; without the filter Zerion counts spam, 1.19M vs 156k on vitalik.eth); (2) everything Zerion's chart does not see (DeFi positions net of loans, HyperEVM, which the chart returns as 0, and tokens beyond the 25) rebuilt as current quantity × DefiLlama historical prices (`coins.llama.fi/chart`, max 500 points per request, ~100 per token). If Zerion has no history for a wallet (e.g. a contract: "untrackable wallet address"), its covered tokens are rebuilt the same way. The client then shifts the series so the last point equals the app's total. Part (2) is an estimate: it ignores past deposits and withdrawals. `{ period, demo: true }` serves `data/demo-history.json`.
 - (Idle and cost calculations can run client-side on `/api/portfolio` data, as in the wireframe.)
 
 **Data model:** key `tokenKey = "{chainId}:{lowercase address}"`, native as the zero address. Entities `Wallet`, `Balance`, `Position`, `Token`, `Opportunity`, each with `source`, `fetchedAt`, `chainStatus: ok | partial | unsupported | error`. A `chainMap` table: chainId ↔ Zerion slug ↔ DefiLlama name ↔ Alchemy RPC. Normalizations: chain name → chainId, native ↔ wrapped, lowercase addresses.

@@ -134,8 +134,8 @@ export function Dashboard({
 
   const fetchedAt = blocks.map((b) => b.fetchedAt).sort()[0]
   const historyWallets = blocks
-    .filter((b) => !b.error && b.fungibleIds?.length)
-    .map((b) => ({ address: b.wallet.address, fungibleIds: b.fungibleIds! }))
+    .filter((b) => !b.error && (b.fungibleIds?.length || b.rest?.length))
+    .map((b) => ({ address: b.wallet.address, fungibleIds: b.fungibleIds ?? [], rest: b.rest ?? [], covered: b.covered ?? [] }))
 
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-6 sm:py-8">
@@ -181,6 +181,7 @@ export function Dashboard({
               ready={blocks.length === items.length}
               demo={demo}
               wallets={historyWallets}
+              walletCount={blocks.length - failedWallets.length}
               meta={
                 blocks.length > 0 ? (
                   <>
