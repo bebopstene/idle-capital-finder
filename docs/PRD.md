@@ -95,6 +95,7 @@ A read-only web app: you paste up to 5 EVM addresses and see all your capital, h
 - `POST /api/portfolio` `{ addresses: string[] }` (max 5) → streaming NDJSON: one block per wallet `{type:"wallet", wallet, balances, positions, chainStatus}`, then `{type:"summary", totals, idleUsd, yieldRange}`.
 - `GET /api/opportunities?chainId=&token=` → up to 3 `Opportunity` with `risk`, `signals`, `apyBase`, `apyReward`, `apyMean30d`, `tvlUsd`, `url`.
 - `GET /api/meta/coverage` → coverage per chain.
+- `POST /api/history` `{ period: day|week|month|year|max, wallets: [{ address, fungibleIds }] }` → `{ points: [unixSeconds, usd][], missing }`, the summed wallet-token value over time for the hero chart. Source: Zerion `/wallets/{a}/charts/{period}`, filtered to the 25 largest verified tokens per wallet (Zerion allows at most 25 `filter[fungible_ids]`; this covers 99.7% of vitalik.eth). Without that filter Zerion counts spam (1.19M vs 156k). DeFi positions are not in the history. `{ period, demo: true }` serves `data/demo-history.json`.
 - (Idle and cost calculations can run client-side on `/api/portfolio` data, as in the wireframe.)
 
 **Data model:** key `tokenKey = "{chainId}:{lowercase address}"`, native as the zero address. Entities `Wallet`, `Balance`, `Position`, `Token`, `Opportunity`, each with `source`, `fetchedAt`, `chainStatus: ok | partial | unsupported | error`. A `chainMap` table: chainId ↔ Zerion slug ↔ DefiLlama name ↔ Alchemy RPC. Normalizations: chain name → chainId, native ↔ wrapped, lowercase addresses.

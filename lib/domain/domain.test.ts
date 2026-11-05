@@ -3,6 +3,7 @@ import { classify, gasWarning, isIdle } from "@/lib/domain/classify"
 import { riskLevel, riskSignals, SIGNAL_TEXT } from "@/lib/domain/risk"
 import { matchPools, opportunitiesFor, pickCandidates, toOpportunity, yieldRange, type LlamaPool } from "@/lib/domain/opportunities"
 import { summarize } from "@/lib/domain/summary"
+import { changeOf, sumSeries } from "@/lib/domain/history"
 import { tokenKey, ZERO } from "@/lib/chains"
 import type { Balance, Opportunity } from "@/lib/types"
 
@@ -195,5 +196,26 @@ describe("summarize", () => {
     const s = summarize([b({ id: "x", tokenKey: "1:none" })], [], new Set(), "Basso", {})
     expect(s.unpriced).toBe(1)
     expect(s.hasRange).toBe(false)
+  })
+})
+
+describe("storico del valore", () => {
+  it("somma i wallet sulla griglia della serie più lunga, 0 prima del primo punto", () => {
+    const a: [number, number][] = [[1, 10], [2, 20], [3, 30]]
+    const b: [number, number][] = [[2, 5], [3, 7]]
+    expect(sumSeries([a, b])).toEqual([[1, 10], [2, 25], [3, 37]])
+  })
+  it("con timestamp sfasati usa l'ultimo valore noto", () => {
+    expect(sumSeries([[[10, 1], [20, 2], [30, 3]], [[15, 100], [25, 200]]])).toEqual([[10, 1], [20, 102], [30, 203]])
+  })
+  it("ignora le serie vuote", () => {
+    expect(sumSeries([[], [[1, 4]]])).toEqual([[1, 4]])
+    expect(sumSeries([])).toEqual([])
+  })
+  it("variazione assoluta e percentuale", () => {
+    expect(changeOf([[1, 100], [2, 90], [3, 120]])).toEqual({ abs: 20, pct: 20 })
+    expect(changeOf([[1, 100], [2, 90], [3, 120]], 1)).toEqual({ abs: -10, pct: -10 })
+    expect(changeOf([[1, 0], [2, 5]]).pct).toBeNull()
+    expect(changeOf([[1, 5]])).toEqual({ abs: 0, pct: null })
   })
 })

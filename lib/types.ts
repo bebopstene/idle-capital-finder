@@ -79,9 +79,22 @@ export type WalletBlock = {
   balances: Balance[]
   positions: Position[]
   chainStatus: ChainStatusMap
+  /** id Zerion dei token più pesanti (max 25): filtro per lo storico del valore */
+  fungibleIds?: string[]
   error?: string
   source: Source
   fetchedAt: string
+}
+
+export type HistoryPeriod = "day" | "week" | "month" | "year" | "max"
+
+export type HistoryResponse = {
+  period: HistoryPeriod
+  /** [unix seconds, USD], somma dei wallet */
+  points: [number, number][]
+  /** wallet senza storico (fallback Alchemy o errore) */
+  missing: number
+  demo?: boolean
 }
 
 export type OpportunitiesBlock = {

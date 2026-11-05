@@ -71,6 +71,7 @@ All the chain IDs in the PRD are correct (question 2). I found a documented publ
 - `GET /api/idle?addrHash=` → `IdleAsset[]` (`balanceId`, `valueUsd`, `costUsd|null`, `gasWarning`).
 - `GET /api/opportunities?chainId&token` → `Opportunity[3]` with `riskLevel`, `signals[]`, `apyBase`, `apyReward`, `apyMean30d`, `tvlUsd`, `url`.
 - `GET /api/meta/coverage` → `{chainId, balances, defi, lpOnchain, yieldsPools}[]`, generated from the matrix in §2.
+- `POST /api/history` `{ period: day|week|month|year|max, wallets: [{ address, fungibleIds }] }` → `{ points: [unixSeconds, usd][], missing }`, the summed wallet-token value over time for the hero chart. Source: Zerion `/wallets/{a}/charts/{period}`, filtered to the 25 largest verified tokens per wallet (Zerion allows at most 25 `filter[fungible_ids]`; this covers 99.7% of vitalik.eth). Without that filter Zerion counts spam (1.19M vs 156k). DeFi positions are not in the history. `{ period, demo: true }` serves `data/demo-history.json`.
 
 **Data model.** The universal key is `tokenKey = "{chainId}:{lowercase address}"`, with native as `0x000…000`, as DefiLlama does [5]. The entities are `Wallet`, `Balance`, `Position`, `Token` and `Opportunity`. Each also has the fields `source` (`zerion|alchemy|defillama`), `fetchedAt` and `chainStatus: ok|partial|unsupported|error`. A `chainMap` table links chainId, Zerion slug, DefiLlama name (e.g. "Robinhood Chain" [5]) and RPC.
 

@@ -4,7 +4,7 @@ import { cached, TTL } from "@/lib/cache"
 import { addressHash } from "@/lib/privacy"
 import { getAlchemyBalances } from "@/lib/sources/alchemy"
 import { getPools, getPrices, getProtocols } from "@/lib/sources/defillama"
-import { getZerionPositions, type ZerionPosition } from "@/lib/sources/zerion"
+import { getZerionPositions, MAX_CHART_FUNGIBLES, type ZerionPosition } from "@/lib/sources/zerion"
 import { classify, isIdle, MIN_USD } from "@/lib/domain/classify"
 import { matchPools, pickCandidates, toOpportunity } from "@/lib/domain/opportunities"
 import { summarize } from "@/lib/domain/summary"
@@ -37,12 +37,14 @@ async function fromZerion(wallet: Wallet, fetchedAt: string): Promise<WalletBloc
   const prices = await getPrices([...inWallet, ...defi].map((p) => ({ chain: p.chain, address: p.address })))
 
   const balances: Balance[] = []
+  const byFungible = new Map<string, number>()
   for (const p of inWallet) {
     const key = tokenKey(p.chain, p.address)
     const price = prices.get(key)
     if (!price) continue // senza prezzo DefiLlama: escluso
     const valueUsd = p.quantity * price.price
     if (valueUsd < MIN_USD) continue
+    if (p.fungibleId) byFungible.set(p.fungibleId, (byFungible.get(p.fungibleId) ?? 0) + valueUsd)
     balances.push({
       id: `${wallet.address}|${key}`,
       tokenKey: key,
@@ -91,7 +93,9 @@ async function fromZerion(wallet: Wallet, fetchedAt: string): Promise<WalletBloc
     })
   }
   positions.sort((a, b) => b.valueUsd - a.valueUsd)
-  return { type: "wallet", wallet, balances, positions, chainStatus: allStatus("ok"), source: "zerion", fetchedAt }
+  // I 25 token più pesanti coprono quasi tutto il valore (99,7% su vitalik.eth).
+  const fungibleIds = [...byFungible].sort((a, b) => b[1] - a[1]).slice(0, MAX_CHART_FUNGIBLES).map(([id]) => id)
+  return { type: "wallet", wallet, balances, positions, chainStatus: allStatus("ok"), fungibleIds, source: "zerion", fetchedAt }
 }
 
 async function fromAlchemy(wallet: Wallet, fetchedAt: string): Promise<WalletBlock> {
@@ -128,7 +132,7 @@ async function fromAlchemy(wallet: Wallet, fetchedAt: string): Promise<WalletBlo
 /** Saldi e posizioni di un wallet. Zerion → fallback Alchemy (solo saldi) → errore. Mai un throw. */
 export async function loadWallet(wallet: Wallet): Promise<WalletBlock> {
   try {
-    return await cached(`portfolio:v2:${wallet.hash}`, TTL.portfolio, async () => {
+    return await cached(`portfolio:v3:${wallet.hash}`, TTL.portfolio, async () => {
       const fetchedAt = new Date().toISOString()
       try {
         return await fromZerion(wallet, fetchedAt)

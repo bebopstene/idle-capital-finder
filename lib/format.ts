@@ -23,3 +23,8 @@ export function rangeShort(lo: number, hi: number): string {
   const a = usdShort(lo), b = usdShort(hi)
   return a === b ? `~${a}` : `~${a}–${b}`
 }
+
+/** 1.180.423 — intero con separatori, per il totale in evidenza. */
+export function usdWhole(v: number): string {
+  return it0.format(v)
+}

@@ -19,6 +19,7 @@ import { track } from "@/lib/analytics"
 import type { RiskMax, WalletBlock } from "@/lib/types"
 import { usePortfolio } from "@/components/use-portfolio"
 import { IdleInbox } from "@/components/idle-inbox"
+import { PortfolioChart } from "@/components/portfolio-chart"
 import { ChainBars, SplitBar, TokenBars } from "@/components/charts"
 import { CoverageTable, PositionsTable, TokensTable, type ChainView } from "@/components/tables"
 
@@ -132,6 +133,9 @@ export function Dashboard({
   }
 
   const fetchedAt = blocks.map((b) => b.fetchedAt).sort()[0]
+  const historyWallets = blocks
+    .filter((b) => !b.error && b.fungibleIds?.length)
+    .map((b) => ({ address: b.wallet.address, fungibleIds: b.fungibleIds! }))
 
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-6 sm:py-8">
@@ -172,16 +176,23 @@ export function Dashboard({
           <p className="text-2xl font-medium">Nessun token sopra 1 USD su queste chain.</p>
         ) : (
           <>
-            <p className="tabular min-h-5 text-sm text-muted-foreground">
-              {blocks.length > 0 ? (
-                <>
-                  {atLeast}
-                  {usdShort(s.total)} USD su {blocks.length - failedWallets.length} wallet · {chains.length} chain
-                </>
-              ) : (
-                "Leggo i saldi…"
-              )}
-            </p>
+            <PortfolioChart
+              total={blocks.length > 0 ? s.total : null}
+              ready={blocks.length === items.length}
+              demo={demo}
+              wallets={historyWallets}
+              meta={
+                blocks.length > 0 ? (
+                  <>
+                    {atLeast}
+                    {usdShort(s.total)} USD su {blocks.length - failedWallets.length} wallet · {chains.length} chain
+                  </>
+                ) : (
+                  "Leggo i saldi…"
+                )
+              }
+            />
+            <Separator />
             {oppsReady ? (
               s.idle > 0 ? (
                 <p className="max-w-3xl text-2xl leading-snug font-medium tracking-tight sm:text-3xl">
