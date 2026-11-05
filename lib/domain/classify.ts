@@ -8,10 +8,11 @@ const STABLES = new Set(
   [
     "USDC", "USDC.E", "USDBC", "USDT", "USDT0", "USDT.E", "DAI", "DAI.E", "USDS", "FRAX", "LUSD", "GHO", "CRVUSD",
     "PYUSD", "FDUSD", "TUSD", "BUSD", "USD1", "RLUSD", "USDE", "HONEY", "NECT", "USDA", "DOLA", "MIM", "SUSD", "EURC",
+    "USDHL", "USDH", "FEUSD", "USDXL",
   ].map((s) => s.toUpperCase())
 )
 
-const BLUECHIPS = new Set(["ETH", "WETH", "WBTC", "CBBTC", "BTCB", "TBTC", "BNB", "WBNB"])
+const BLUECHIPS = new Set(["ETH", "WETH", "WBTC", "CBBTC", "BTCB", "TBTC", "BNB", "WBNB", "HYPE", "WHYPE", "UBTC", "UETH"])
 
 /** Lista curata (~30) di token che già maturano rendimento tenendoli in wallet. */
 export const YIELDING = new Set(
@@ -19,6 +20,7 @@ export const YIELDING = new Set(
     "stETH", "wstETH", "rETH", "cbETH", "weETH", "eETH", "ezETH", "rsETH", "osETH", "mETH", "ankrETH", "sfrxETH", "swETH",
     "ETHx", "sDAI", "sUSDS", "sUSDe", "sFRAX", "scrvUSD", "sUSDa", "stUSR", "syrupUSDC", "stkAAVE", "slisBNB", "BNBx",
     "stBNB", "asBNB", "MaticX", "stMATIC", "iBGT", "iBERA", "wgBERA", "sNECT", "stkGHO", "savUSD",
+    "kHYPE", "stHYPE", "wstHYPE", "LHYPE", "beHYPE", "hbHYPE", "mHYPE", "vkHYPE",
   ].map((s) => s.toUpperCase())
 )
 

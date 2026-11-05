@@ -71,7 +71,7 @@ All the chain IDs in the PRD are correct (question 2). I found a documented publ
 - `GET /api/idle?addrHash=` → `IdleAsset[]` (`balanceId`, `valueUsd`, `costUsd|null`, `gasWarning`).
 - `GET /api/opportunities?chainId&token` → `Opportunity[3]` with `riskLevel`, `signals[]`, `apyBase`, `apyReward`, `apyMean30d`, `tvlUsd`, `url`.
 - `GET /api/meta/coverage` → `{chainId, balances, defi, lpOnchain, yieldsPools}[]`, generated from the matrix in §2.
-- `POST /api/history` `{ period: day|week|month|year|max, wallets: [{ address, fungibleIds }] }` → `{ points: [unixSeconds, usd][], missing }`, the summed wallet-token value over time for the hero chart. Source: Zerion `/wallets/{a}/charts/{period}`, filtered to the 25 largest verified tokens per wallet (Zerion allows at most 25 `filter[fungible_ids]`; this covers 99.7% of vitalik.eth). Without that filter Zerion counts spam (1.19M vs 156k). DeFi positions are not in the history. `{ period, demo: true }` serves `data/demo-history.json`.
+- `POST /api/history` `{ period: day|week|month|year|max, wallets: [{ address, fungibleIds, rest, covered }] }` → `{ points: [unixSeconds, usd][], missing, estimated }`, the total value over time for the hero chart. Two parts are summed: (1) the real Zerion history `/wallets/{a}/charts/{period}` of wallet tokens, filtered to the 25 largest verified tokens per wallet (max 25 `filter[fungible_ids]`; without the filter Zerion counts spam, 1.19M vs 156k on vitalik.eth); (2) everything Zerion's chart does not see (DeFi positions net of loans, HyperEVM, which the chart returns as 0, and tokens beyond the 25) rebuilt as current quantity × DefiLlama historical prices (`coins.llama.fi/chart`, max 500 points per request, ~100 per token). If Zerion has no history for a wallet (e.g. a contract: "untrackable wallet address"), its covered tokens are rebuilt the same way. The client then shifts the series so the last point equals the app's total. Part (2) is an estimate: it ignores past deposits and withdrawals. `{ period, demo: true }` serves `data/demo-history.json`.
 
 **Data model.** The universal key is `tokenKey = "{chainId}:{lowercase address}"`, with native as `0x000…000`, as DefiLlama does [5]. The entities are `Wallet`, `Balance`, `Position`, `Token` and `Opportunity`. Each also has the fields `source` (`zerion|alchemy|defillama`), `fetchedAt` and `chainStatus: ok|partial|unsupported|error`. A `chainMap` table links chainId, Zerion slug, DefiLlama name (e.g. "Robinhood Chain" [5]) and RPC.
 
@@ -144,6 +144,9 @@ Calls with a key on two public wallets (vitalik.eth, nick.eth). Script: `npm run
 | Polygon | ✅ | ✅ (23) | 526 |
 | BSC | ✅ | ✅ (5) | 630 |
 | Berachain | ✅ | n.v. (0 in the test wallets) | 77 |
+| Hyperliquid (HyperEVM) | ✅ | ✅ | 525 (75 above 1M TVL) |
+
+**Hyperliquid (added 5 Nov 2026):** Zerion chain id `hyperevm`, DefiLlama pools chain `Hyperliquid L1`, price prefix `hyperliquid`, WHYPE `0x5555…5555`. Alchemy has `hyperliquid-mainnet`, but the network must be enabled on the Alchemy app before the fallback works there. HyperCore (perp and spot accounts on the exchange) is not EVM: it would need the Hyperliquid `info` API, not in scope yet.
 
 **Week-1 gate passed:** Zerion returns balances and positions on 6 of 7 chains; Berachain still needs confirming with a wallet that has positions.
 

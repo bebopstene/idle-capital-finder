@@ -14,5 +14,10 @@ export const COVERAGE: Coverage[] = CHAINS.map((c) => ({
   defi: true,
   lpOnchain: false,
   yieldsPools: true,
-  note: c.slug === "berachain" ? "Posizioni DeFi elencate da Zerion ma non osservate nei wallet di test; 77 pool su DefiLlama" : undefined,
+  note:
+    c.slug === "berachain"
+      ? "Posizioni DeFi elencate da Zerion ma non osservate nei wallet di test; 77 pool su DefiLlama"
+      : c.slug === "hyperliquid"
+        ? "Solo HyperEVM: i saldi su HyperCore (perp e spot dell'exchange) non sono inclusi"
+        : undefined,
 }))

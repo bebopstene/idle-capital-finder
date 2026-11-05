@@ -1,9 +1,9 @@
 import "server-only"
-import { CHAINS, chainByZerion, type ChainSlug } from "@/lib/chains"
+import { CHAINS, CHART_CHAINS, chainByZerion, type ChainSlug } from "@/lib/chains"
 import { fetchWithRetry } from "@/lib/http"
 
 const BASE = "https://api.zerion.io/v1"
-/** Un wallet grande con le 7 chain impiega 5-10 s: 8 s per tentativo sono troppo pochi (vedi docs/engineering.md §7). */
+/** Un wallet grande con le 8 chain impiega 5-10 s: 8 s per tentativo sono troppo pochi (vedi docs/engineering.md §7). */
 const ZERION_TIMEOUT = 20_000
 
 export type ZerionPosition = {
@@ -55,12 +55,12 @@ export const MAX_CHART_FUNGIBLES = 25
 /**
  * Storico del valore in wallet: [unix seconds, USD][].
  * Filtriamo sui token verificati che l'app conta: senza filtro Zerion include lo spam
- * (su vitalik.eth 1,19 M contro 156k). Le posizioni DeFi non fanno parte dello storico.
+ * (su vitalik.eth 1,19 M contro 156k). Lo storico Zerion copre solo i token in wallet: niente DeFi, niente HyperEVM.
  */
 export async function getZerionChart(address: string, period: ChartPeriod, fungibleIds: string[]): Promise<[number, number][]> {
   const params = new URLSearchParams({
     currency: "usd",
-    "filter[chain_ids]": CHAINS.map((c) => c.zerion).join(","),
+    "filter[chain_ids]": CHART_CHAINS.map((c) => c.zerion).join(","),
     "filter[fungible_ids]": fungibleIds.slice(0, MAX_CHART_FUNGIBLES).join(","),
   })
   const res = await fetchWithRetry("Zerion", `${BASE}/wallets/${address}/charts/${period}?${params}`, {

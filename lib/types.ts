@@ -81,6 +81,13 @@ export type WalletBlock = {
   chainStatus: ChainStatusMap
   /** id Zerion dei token più pesanti (max 25): filtro per lo storico del valore */
   fungibleIds?: string[]
+  /**
+   * Valore non coperto dallo storico Zerion (posizioni DeFi al netto dei prestiti, chain senza
+   * storico, token oltre i 25): [tokenKey, quantità con segno], ricostruito con i prezzi storici.
+   */
+  rest?: [string, number][]
+  /** token coperti dallo storico Zerion, [tokenKey, quantità]: ricostruiti se Zerion non ha lo storico del wallet */
+  covered?: [string, number][]
   error?: string
   source: Source
   fetchedAt: string
@@ -92,8 +99,10 @@ export type HistoryResponse = {
   period: HistoryPeriod
   /** [unix seconds, USD], somma dei wallet */
   points: [number, number][]
-  /** wallet senza storico (fallback Alchemy o errore) */
+  /** wallet senza storico Zerion (contratti, fallback Alchemy o errore) */
   missing: number
+  /** parte della serie ricostruita con quantità attuali × prezzi storici (DeFi, HyperEVM) */
+  estimated: boolean
   demo?: boolean
 }
 

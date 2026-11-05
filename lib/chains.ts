@@ -1,7 +1,7 @@
 // chainMap: chainId ↔ slug Zerion ↔ nome DefiLlama (pool e prezzi) ↔ RPC Alchemy.
-// Solo le 7 chain dell'MVP (PRD §4).
+// Le 8 chain dell'MVP (PRD §4). Hyperliquid = HyperEVM (chain 999); HyperCore non è EVM e non è letto.
 
-export type ChainSlug = "ethereum" | "base" | "arbitrum" | "optimism" | "polygon" | "bsc" | "berachain"
+export type ChainSlug = "ethereum" | "base" | "arbitrum" | "optimism" | "polygon" | "bsc" | "berachain" | "hyperliquid"
 
 export type ChainInfo = {
   slug: ChainSlug
@@ -19,6 +19,8 @@ export type ChainInfo = {
   /** token wrapped del nativo, per il join nativo ↔ wrapped con le pool */
   wrappedNative: string
   nativeSymbol: string
+  /** false se lo storico Zerion (/charts) non copre la chain: restituisce 0 (HyperEVM, nov 2026) */
+  zerionChart?: false
 }
 
 export const ZERO = "0x0000000000000000000000000000000000000000"
@@ -31,9 +33,11 @@ export const CHAINS: ChainInfo[] = [
   { slug: "polygon", name: "Polygon", short: "Pol", chainId: 137, zerion: "polygon", llamaPools: "Polygon", llamaPrices: "polygon", alchemy: "polygon-mainnet", wrappedNative: "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270", nativeSymbol: "POL" },
   { slug: "bsc", name: "BSC", short: "BSC", chainId: 56, zerion: "binance-smart-chain", llamaPools: "BSC", llamaPrices: "bsc", alchemy: "bnb-mainnet", wrappedNative: "0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c", nativeSymbol: "BNB" },
   { slug: "berachain", name: "Berachain", short: "Bera", chainId: 80094, zerion: "berachain", llamaPools: "Berachain", llamaPrices: "berachain", alchemy: "berachain-mainnet", wrappedNative: "0x6969696969696969696969696969696969696969", nativeSymbol: "BERA" },
+  { slug: "hyperliquid", name: "Hyperliquid", short: "HL", chainId: 999, zerion: "hyperevm", llamaPools: "Hyperliquid L1", llamaPrices: "hyperliquid", alchemy: "hyperliquid-mainnet", wrappedNative: "0x5555555555555555555555555555555555555555", nativeSymbol: "HYPE", zerionChart: false },
 ]
 
 export const CHAIN_SLUGS = CHAINS.map((c) => c.slug)
+export const CHART_CHAINS = CHAINS.filter((c) => c.zerionChart !== false)
 
 const bySlug = new Map(CHAINS.map((c) => [c.slug, c]))
 const byId = new Map(CHAINS.map((c) => [c.chainId, c]))

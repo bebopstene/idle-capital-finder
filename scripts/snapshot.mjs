@@ -21,7 +21,7 @@ for (const b of blocks) {
       const h = await fetch(`${BASE}/api/history`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ period, wallets: [{ address: b.wallet.address, fungibleIds: b.fungibleIds }] }),
+        body: JSON.stringify({ period, wallets: [{ address: b.wallet.address, fungibleIds: b.fungibleIds, rest: b.rest, covered: b.covered }] }),
       })
       if (!h.ok) throw new Error(`storico ${period}: HTTP ${h.status}`)
       history[period] = (await h.json()).points

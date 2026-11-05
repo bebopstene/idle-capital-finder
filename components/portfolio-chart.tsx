@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Skeleton } from "@/components/ui/skeleton"
-import { changeOf, type Point } from "@/lib/domain/history"
+import { anchorTo, changeOf, type Point } from "@/lib/domain/history"
 import { pct, usdShort, usdWhole } from "@/lib/format"
 import { store } from "@/lib/store"
 import { track } from "@/lib/analytics"
@@ -18,13 +18,13 @@ const PERIODS: { value: HistoryPeriod; label: string; since: string }[] = [
   { value: "max", label: "Max", since: "da sempre" },
 ]
 
-export type HistoryWallet = { address: string; fungibleIds: string[] }
+export type HistoryWallet = { address: string; fungibleIds: string[]; rest: [string, number][]; covered: [string, number][] }
 
 type State = { status: "idle" | "loading" | "error"; data?: HistoryResponse }
 
 /** Storico per periodo, con una cache per la sessione: cambiare periodo e tornare indietro non rifà la chiamata. */
 function useHistory(wallets: HistoryWallet[], demo: boolean, ready: boolean, period: HistoryPeriod): State {
-  const key = demo ? "demo" : wallets.map((w) => `${w.address}:${w.fungibleIds.length}`).join("|")
+  const key = demo ? "demo" : wallets.map((w) => `${w.address}:${w.fungibleIds.length}:${w.rest.length}`).join("|")
   const cache = useRef(new Map<string, HistoryResponse>())
   const [state, setState] = useState<State>({ status: "loading" })
 
@@ -97,6 +97,7 @@ export function PortfolioChart({
   ready,
   demo,
   wallets,
+  walletCount,
   meta,
 }: {
   /** totale calcolato dall'app (token + DeFi); null finché non arriva il primo wallet */
@@ -105,6 +106,8 @@ export function PortfolioChart({
   ready: boolean
   demo: boolean
   wallets: HistoryWallet[]
+  /** wallet letti in tutto: se lo storico ne copre meno, la variazione lo dice */
+  walletCount: number
   meta: ReactNode
 }) {
   const [period, setPeriod] = useState<HistoryPeriod>(() => {
@@ -112,7 +115,11 @@ export function PortfolioChart({
     return (PERIODS.some((x) => x.value === p) ? p : "month") as HistoryPeriod
   })
   const { status, data } = useHistory(wallets, demo, ready, period)
-  const points = data?.period === period ? data.points : null
+  // l'ultimo punto è sempre il totale mostrato sopra
+  const points = useMemo(
+    () => (data?.period === period && total != null ? anchorTo(data.points, total) : null),
+    [data, period, total]
+  )
   const [hover, setHover] = useState<number | null>(null)
   const gid = useId()
 
@@ -121,6 +128,8 @@ export function PortfolioChart({
   const up = (ch?.abs ?? 0) >= 0
   const tone = up ? "text-risk-low" : "text-risk-high"
   const since = PERIODS.find((p) => p.value === period)!.since
+  // i wallet senza storico Zerion vengono ricostruiti coi prezzi: restano fuori solo quelli senza dati (fallback Alchemy)
+  const covered = demo ? walletCount : wallets.length
 
   const pick = (clientX: number, el: HTMLElement) => {
     if (!points) return
@@ -165,7 +174,10 @@ export function PortfolioChart({
                   {pct(Math.abs(ch.pct))} ({up ? "+" : "−"}
                   {usdShort(Math.abs(ch.abs))} USD)
                 </span>{" "}
-                <span className="text-muted-foreground">{since}</span>
+                <span className="text-muted-foreground">
+                  {since}
+                  {covered < walletCount && ` · solo ${covered} di ${walletCount} wallet`}
+                </span>
               </>
             ) : status === "error" ? (
               "Andamento non disponibile"
@@ -260,8 +272,10 @@ export function PortfolioChart({
       <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <span className="tabular">{meta}</span>
         <span>
-          Andamento dei token in wallet (fonte Zerion), senza posizioni DeFi
-          {data && data.missing > 0 && ` · ${data.missing} wallet senza storico`}
+          {data?.estimated
+            ? "Storico Zerion per i token in wallet; DeFi e HyperEVM stimati con le quantità attuali ai prezzi DefiLlama"
+            : "Storico dei token in wallet (fonte Zerion)"}
+          {covered < walletCount && ` · ${walletCount - covered} wallet senza storico`}
         </span>
       </div>
     </div>
